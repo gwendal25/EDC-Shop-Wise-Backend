@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     price DOUBLE NOT NULL,
     created_date DATE,
     created_time TIME,
-    userId INT,
+    userId BIGINT,
     FOREIGN KEY (userId) REFERENCES users(id)
 );
 
@@ -30,9 +30,9 @@ CREATE TABLE IF NOT EXISTS meetings (
     meet_date DATE,
     meet_hour TIME,
     status VARCHAR(255) NOT NULL,
-    userId INT,
-    shopId INT,
-    serviceId INT,
+    userId BIGINT,
+    shopId BIGINT,
+    serviceId BIGINT,
     FOREIGN KEY (userId) REFERENCES users(id),
     FOREIGN KEY (shopId) REFERENCES shops(id),
     FOREIGN KEY (serviceId) REFERENCES services(id)
