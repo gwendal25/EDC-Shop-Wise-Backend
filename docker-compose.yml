@@ -1,0 +1,45 @@
+services:
+  mysql-db:
+    container_name: mysql-db
+    image: mysql:8.4.7
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    ports:
+      - "3305:3306"
+    networks:
+      - spring-cloud-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s          # gives MySQL time to initialize on first run
+  project-server:
+    container_name: shopwise-server
+    image: gwendal25/api-shopwise
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT}/${MYSQL_DATABASE}?${MYSQL_JDBC_PARAMS}
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_HOST: ${MYSQL_HOST}
+    networks:
+      - spring-cloud-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy    # ← this is the critical change
+    restart: on-failure:10
+
+networks:
+  spring-cloud-network:
+    driver: bridge
+
+volumes:
+  db:
